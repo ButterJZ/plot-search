@@ -1,0 +1,27 @@
+# Same as docker-compose.yml but without the GPU section, for machines with no NVIDIA GPU.
+# It works, but the LLM answers are much slower on CPU.
+#   docker compose -f docker-compose.cpu.yml up --build
+services:
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=-1
+    restart: unless-stopped
+
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - OLLAMA_URL=http://ollama:11434
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama:
+    name: ollama

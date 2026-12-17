@@ -1,0 +1,35 @@
+# Starts the whole system with one command:   docker compose up --build
+# (machines without an NVIDIA GPU:  docker compose -f docker-compose.cpu.yml up --build)
+services:
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama          # downloaded models survive container restarts
+    environment:
+      - OLLAMA_KEEP_ALIVE=-1          # keep models loaded in GPU memory
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  app:
+    build: .
+    ports:
+      # open http://localhost:8501. On the cloud server we run  APP_PORT=80 docker compose up
+      # so the address is just http://<server-ip>
+      - "${APP_PORT:-8501}:8501"
+    environment:
+      - OLLAMA_URL=http://ollama:11434  # inside the compose network the Ollama container is called "ollama"
+    volumes:
+      - ./data:/app/data              # data + indexes live on the host, so they are built only once
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama:
+    name: ollama                      # reuse the same volume name everywhere

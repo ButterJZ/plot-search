@@ -1,0 +1,9 @@
+pandas
+numpy
+pyarrow       # read/write parquet files
+tqdm          # progress bar
+bm25s         # BM25 keyword search
+PyStemmer     # stemming for BM25
+requests      # talk to the Ollama server (LLM + embeddings)
+streamlit     # web page
+matplotlib    # figures for the report
